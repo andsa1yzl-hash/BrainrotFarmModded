@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  tgId          BigInt   @unique
+  username      String?
+  firstName     String?
+  lastName      String?
+  photoUrl      String?
+  balance       Decimal  @default(0) @db.Decimal(20, 4)
+  wagerLeft     Decimal  @default(0) @db.Decimal(20, 4)
+  clientSeed    String   @default("")
+  serverSeed    String   @default("")
+  serverSeedHash String  @default("")
+  nonce         Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  inventory     InventoryItem[]
+  drops         Drop[]
+}
+
+model Pet {
+  id        String  @id
+  name      String
+  image     String
+  price     Decimal @db.Decimal(20, 4)
+  rarity    String  @default("common")
+}
+
+model InventoryItem {
+  id        String   @id @default(cuid())
+  userId    String
+  petId     String
+  mutation  String?
+  price     Decimal  @db.Decimal(20, 4)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pet  Pet  @relation(fields: [petId], references: [id])
+}
+
+model Drop {
+  id         String   @id @default(cuid())
+  userId     String
+  source     String   // case | upgrade | rocket | mines | tower | dice | fuse | battle
+  sourceId   String?
+  petId      String?
+  price      Decimal  @db.Decimal(20, 4)
+  serverSeed String
+  clientSeed String
+  nonce      Int
+  roll       Float
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
